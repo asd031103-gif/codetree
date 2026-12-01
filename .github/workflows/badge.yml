@@ -16,7 +16,7 @@ jobs:
         run: |
           # 문제 하나 = 폴더 하나(README.md 포함), 루트 README는 제외
           n=$(find . -mindepth 3 -name README.md -not -path './.git/*' | wc -l)
-          echo "{\"schemaVersion\":1,\"label\":\"Codetree Solved\",\"message\":\"$n\",\"color\":\"2ECC71\",\"namedLogo\":\"codeforces\"}" > badge.json
+          echo "{\"schemaVersion\":1,\"label\":\"Codetree Solved\",\"message\":\"$n\",\"color\":\"2ECC71\"}" > badge.json
           cat badge.json
       - name: Commit if changed
         run: |
