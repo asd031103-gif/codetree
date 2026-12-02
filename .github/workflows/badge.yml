@@ -1,4 +1,4 @@
-# 푼 문제 수(합계) + 오늘 푼 문제 수를 세서 badge.json 갱신 → 프로필 README의 shields.io 뱃지가 이 파일을 읽음
+# 푼 문제 수(합계) + 오늘 새로 푼 문제 수를 세서 badge.json 갱신 → 프로필 README의 shields.io 뱃지가 이 파일을 읽음
 name: solved-badge
 on:
   push:
@@ -20,11 +20,11 @@ jobs:
         run: |
           # 문제 하나 = 폴더 하나(README.md 포함), 루트 README는 제외
           n=$(find . -mindepth 3 -name README.md -not -path './.git/*' | wc -l)
-          # 오늘(KST) 새 풀이 파일이 추가된 문제 폴더 수 (같은 문제를 다른 언어로 풀어도 포함)
+          # 오늘(KST) 처음 푼 문제 수 = 오늘 새로 생긴 문제 README 수 (다른 언어로 다시 푼 건 제외)
           today=$(TZ=Asia/Seoul date +%Y-%m-%d)
           t=$(git -c core.quotePath=false log --since="${today}T00:00:00+09:00" --diff-filter=A --name-only --format= \
-              | awk -F/ 'NF>=3 && $NF!="README.md" {NF--; print}' OFS=/ | sort -u | wc -l)
-          msg="$n"; [ "$t" -gt 0 ] && msg="$n · 오늘 +$t"
+              | awk -F/ 'NF>=3 && $NF=="README.md"' | sort -u | wc -l)
+          msg="$n"; [ "$t" -gt 0 ] && msg="$n (+$t today)"
           echo "{\"schemaVersion\":1,\"label\":\"Codetree\",\"message\":\"$msg\",\"color\":\"2ECC71\"}" > badge.json
           cat badge.json
       - name: Commit if changed
