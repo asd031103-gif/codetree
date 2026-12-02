@@ -28,7 +28,7 @@ jobs:
           base=$(git rev-list -1 --before="${today}T00:00:00+09:00" HEAD)
           y=0; [ -n "$base" ] && y=$(count "$base")
           t=$((n - y))
-          msg="$n"; [ "$t" -gt 0 ] && msg="$n (+$t today)"
+          msg="$n"; [ "$t" -gt 0 ] && msg="$n · Today +$t"
           echo "{\"schemaVersion\":1,\"label\":\"Codetree\",\"message\":\"$msg\",\"color\":\"2ECC71\"}" > badge.json
           cat badge.json
       - name: Commit if changed
