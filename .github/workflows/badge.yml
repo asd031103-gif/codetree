@@ -30,8 +30,8 @@ jobs:
           y=0; [ -n "$base" ] && y=$(count "$base")
           t=$((n - y))
           # 뱃지 2개: badge.json = 전체 풀이 수, today.json = 오늘 푼 수
-          tmsg="0"; [ "$t" -gt 0 ] && tmsg="+$t"
-          echo "{\"schemaVersion\":1,\"label\":\"Codetree\",\"message\":\"$n solved\",\"color\":\"2ECC71\"}" > badge.json
+          tmsg="$t"
+          echo "{\"schemaVersion\":1,\"label\":\"Codetree\",\"message\":\"$n\",\"color\":\"2ECC71\"}" > badge.json
           echo "{\"schemaVersion\":1,\"label\":\"Today\",\"message\":\"$tmsg\",\"color\":\"2ECC71\"}" > today.json
           cat badge.json today.json
       - name: Commit if changed
