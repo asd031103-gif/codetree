@@ -1,4 +1,4 @@
-# 푼 문제 수를 세서 badge.json 갱신 → 프로필 README의 shields.io 뱃지가 이 파일을 읽음
+# 언어별 푼 문제 수를 세서 badge-<언어>.json 갱신 → 프로필 README의 shields.io 뱃지가 이 파일들을 읽음
 name: solved-badge
 on:
   push:
@@ -12,15 +12,19 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Count solved problems
+      - name: Count solved problems per language
         run: |
-          # 파이썬으로 푼 문제 = 문제 폴더 안의 .py 파일 수
-          n=$(find . -mindepth 3 -name '*.py' -not -path './.git/*' | wc -l)
-          echo "{\"schemaVersion\":1,\"label\":\"Codetree Python\",\"message\":\"$n\",\"color\":\"2ECC71\"}" > badge.json
-          cat badge.json
+          # 확장자:뱃지이름:색 — 언어 추가는 여기 한 줄
+          for l in py:Python:3776AB js:JavaScript:F7DF1E; do
+            IFS=: read ext name color <<< "$l"
+            n=$(find . -mindepth 3 -name "*.$ext" -not -path './.git/*' | wc -l)
+            echo "{\"schemaVersion\":1,\"label\":\"Codetree $name\",\"message\":\"$n\",\"color\":\"$color\"}" > "badge-${name,,}.json"
+            cat "badge-${name,,}.json"
+          done
       - name: Commit if changed
         run: |
-          git diff --quiet -- badge.json 2>/dev/null && git ls-files --error-unmatch badge.json >/dev/null 2>&1 && exit 0
+          git add -A badge-*.json
+          git diff --cached --quiet && exit 0
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add badge.json && git commit -m "chore: update solved badge" && git pull --rebase -q && git push
+          git commit -m "chore: update solved badges" && git pull --rebase -q && git push
