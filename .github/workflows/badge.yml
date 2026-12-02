@@ -20,7 +20,7 @@ jobs:
           cat badge.json
       - name: Commit if changed
         run: |
-          git add -A badge.json badge-*.json
+          git add badge.json
           git diff --cached --quiet && exit 0
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
