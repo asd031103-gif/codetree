@@ -1,4 +1,4 @@
-# 푼 문제 수(합계) + 오늘 새로 푼 문제 수를 세서 badge.json 갱신 → 프로필 README의 shields.io 뱃지가 이 파일을 읽음
+# 풀이 수(언어별로 따로 셈) + 오늘 푼 수를 세서 badge.json 갱신 → 프로필 README의 shields.io 뱃지가 이 파일을 읽음
 name: solved-badge
 on:
   push:
@@ -18,12 +18,16 @@ jobs:
           fetch-depth: 0   # 오늘 커밋을 보려면 기록 전체 필요
       - name: Count solved problems
         run: |
-          # 문제 하나 = 폴더 하나(README.md 포함), 루트 README는 제외
-          n=$(find . -mindepth 3 -name README.md -not -path './.git/*' | wc -l)
-          # 오늘(KST) 처음 푼 문제 수 = 오늘 새로 생긴 문제 README 수 (다른 언어로 다시 푼 건 제외)
+          # 풀이 수 = 문제 폴더마다 풀이 파일 개수(언어별 1개씩), 코드 없는 문제(README만)는 1
+          count() { git -c core.quotePath=false ls-tree -r --name-only "$1" | awk -F/ 'NF>=3 && $1!=".github" {
+            d=$0; sub(/\/[^\/]*$/,"",d); seen[d]=1; if ($NF!="README.md") c[d]++ }
+            END { for (d in seen) s += (c[d] > 0 ? c[d] : 1); print s+0 }'; }
+          n=$(count HEAD)
+          # 오늘(KST) 푼 수 = 지금 풀이 수 - 오늘 0시 직전 풀이 수 (다른 언어로 다시 푼 것도 포함)
           today=$(TZ=Asia/Seoul date +%Y-%m-%d)
-          t=$(git -c core.quotePath=false log --since="${today}T00:00:00+09:00" --diff-filter=A --name-only --format= \
-              | awk -F/ 'NF>=3 && $NF=="README.md"' | sort -u | wc -l)
+          base=$(git rev-list -1 --before="${today}T00:00:00+09:00" HEAD)
+          y=0; [ -n "$base" ] && y=$(count "$base")
+          t=$((n - y))
           msg="$n"; [ "$t" -gt 0 ] && msg="$n (+$t today)"
           echo "{\"schemaVersion\":1,\"label\":\"Codetree\",\"message\":\"$msg\",\"color\":\"2ECC71\"}" > badge.json
           cat badge.json
