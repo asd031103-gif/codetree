@@ -6,3 +6,4 @@ if A >= B :
 else :
     for i in range (B,A-1,-1) :
         print(i, end=" ")
+
